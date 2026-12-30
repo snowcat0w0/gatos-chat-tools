@@ -13,11 +13,13 @@
     <span class="gct-alias">{{alias}}</span>
     {{#if user}}<span class="gct-user">{{user}}</span>{{/if}}
     {{#if secret}}<span class="gct-secret"><i class="fa-solid fa-user-secret"></i> {{secret}}</span>{{/if}}
+    {{#if shared}}<span class="gct-shared"><i class="fa-solid fa-eye"></i> {{shared}}</span>{{/if}}
     <time class="gct-time" title="{{timeFull}}">{{time}}</time>
     <span class="gct-msg-tools">
       <a class="gct-star" data-action="toggleBookmark" data-tooltip="{{#if bookmarked}}{{localize 'GCT.Bookmark.Remove'}}{{else}}{{localize 'GCT.Bookmark.Add'}}{{/if}}"><i class="{{#if bookmarked}}fa-solid{{else}}fa-regular{{/if}} fa-star"></i></a>
       {{#if ../filtered}}<a class="gct-context" data-action="showContext" data-tooltip="{{localize 'GCT.Viewer.ShowContext'}}"><i class="fa-solid fa-arrows-up-down"></i></a>{{/if}}
-      {{#if ../live}}<a class="gct-jump" data-action="jumpTo" data-tooltip="{{localize 'GCT.Viewer.JumpTo'}}"><i class="fa-solid fa-location-arrow"></i></a>{{/if}}
+      {{#if canShare}}<a class="gct-share" data-action="shareWhisper" data-tooltip="{{localize 'GCT.Share.Button'}}"><i class="fa-solid fa-eye"></i></a>{{/if}}
+      {{#if canJump}}<a class="gct-jump" data-action="jumpTo" data-tooltip="{{localize 'GCT.Viewer.JumpTo'}}"><i class="fa-solid fa-location-arrow"></i></a>{{/if}}
     </span>
   </header>
   {{#if flavor}}<div class="gct-flavor">{{{flavor}}}</div>{{/if}}
