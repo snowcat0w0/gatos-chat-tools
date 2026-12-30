@@ -6,7 +6,7 @@ import { saveArchive, getIndex, loadArchive, collectMessages, serializeMessage, 
 import { toText, toMarkdown, exportMarkdown, exportJournal, diceDetails, toHTML, exportText, exportSingleHtml, exportZip, exportToDirectory, openInWindow, clearExportDirectory, renderDocument, htmlToText, buildBundle, absoluteUrl, EXPORT_CSS } from "./export.js";
 import { openExportDialog } from "./export-dialog.js";
 import { registerViewerAction } from "./viewer-actions.js";
-import { ChatArchiveViewer, openSaveDialog, openDeleteDialog, injectChatButton, onBookmarksChanged, onChatMessageCountChanged } from "./viewer.js";
+import { ChatArchiveViewer, openSaveDialog, openDeleteDialog, injectChatButton, onBookmarksChanged, onChatMessageCountChanged, onWhisperSharesChanged } from "./viewer.js";
 import { getSession, startSession, endSession, openStartSessionDialog, openEndSessionDialog, scheduleAutoArchive, onReadyAutoArchive, autoArchiveByCount } from "./session.js";
 import { bookmarkStore, getBookmarks, setBookmarks, toggleBookmark, isHighlighted, toggleHighlight, onRenderChatMessageBookmark, onGetChatMessageContextOptionsBookmark } from "./bookmarks.js";
 import { moveMessage, duplicateMessage, setMessageTimestamp, resortMessages, onUpdateChatMessageOrder, onCreateChatMessageOrder, onPreCreateChatMessageTimestamp, onGetChatMessageContextOptionsReorder } from "./reorder.js";
@@ -241,6 +241,7 @@ onSettingChanged(mod, ["archiveIndex", "session"], () => {
   const viewer = ChatArchiveViewer.instance;
   if (viewer?.rendered) viewer.render();
 });
+onSettingChanged(mod, "whisperShares", () => onWhisperSharesChanged());
 // Korean web fonts toggled: the chat font choices follow. Whisper policy: the panel's picker and composer follow.
 onSettingChanged(mod, "koreanWebFonts", () => populateFontFamilyChoices());
 onSettingChanged(mod, "whisperPanelPolicy", () => WhisperPanel.instance?.refresh());

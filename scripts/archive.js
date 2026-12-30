@@ -3,6 +3,7 @@ import { cacheBust, download, safeFilename, settingStore, uploadJson } from "./l
 import { setting } from "./settings.js";
 import { portraitFor } from "./portrait.js";
 import { isChitchat, chitchatName, stripChitchatMarkup } from "./chitchat.js";
+import { isSharedWithMe, seesByDefault } from "./whisper-share.js";
 
 /** Archive index setting as a store (gatos-lib settingStore: get() returns a deep clone). */
 const indexStore = settingStore(mod, "archiveIndex");
@@ -251,9 +252,7 @@ export async function loadArchive(entry) {
 /** Is an archived message visible to the current user? */
 export function isArchivedMessageVisible(m) {
   if (game.user.isGM || !setting("hideSecret")) return true;
-  if (m.blind) return false;
-  if (m.whisper?.length) return m.userId === game.user.id || m.whisper.includes(game.user.id);
-  return true;
+  return seesByDefault(m, game.user.id) || isSharedWithMe(m.id);
 }
 
 /* -------------------------------------------- */

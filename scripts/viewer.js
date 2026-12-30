@@ -28,6 +28,7 @@ import { canDelete } from "./edit.js";
 import { getBookmarks, setBookmarks, toggleBookmark } from "./bookmarks.js";
 import { getSession, sessionLabel, openStartSessionDialog, openEndSessionDialog } from "./session.js";
 import { viewerActions, getViewerAction } from "./viewer-actions.js";
+import { isSecret, isSharedWithMe, openShareDialog, readableCopy, shareLabel } from "./whisper-share.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -83,6 +84,8 @@ export class ChatArchiveViewer extends SingletonMixin(HandlebarsApplicationMixin
       bookmarkSelected: ChatArchiveViewer.#onBookmarkSelected,
       exportSelected: ChatArchiveViewer.#onExportSelected,
       deleteSelected: ChatArchiveViewer.#onDeleteSelected,
+      shareSelected: ChatArchiveViewer.#onShareSelected,
+      shareWhisper: ChatArchiveViewer.#onShareWhisper,
       viewerAction: ChatArchiveViewer.#onViewerAction,
     },
   };
@@ -254,7 +257,7 @@ export class ChatArchiveViewer extends SingletonMixin(HandlebarsApplicationMixin
   /** All messages of the current source as serialized objects (unfiltered, visible to this user). */
   async #getMessages() {
     if (this.source === "live") {
-      const docs = collectMessages().filter((m) => m.visible);
+      const docs = collectMessages().filter((m) => m.visible || isSharedWithMe(m.id));
       return Promise.all(docs.map((m) => serializeMessage(m, { render: false })));
     }
     const entry = getIndex().find((e) => e.id === this.source);
@@ -350,14 +353,15 @@ export class ChatArchiveViewer extends SingletonMixin(HandlebarsApplicationMixin
       slice.map(async (m) => {
         const doc = game.messages.get(m.id);
         if (!doc) return;
+        const shared = !game.user.isGM && isSharedWithMe(m.id);
         const cached = this.#liveHTML.get(m.id);
-        if (cached && cached.content === doc.content && cached.flavor === doc.flavor) {
+        if (cached && cached.content === doc.content && cached.flavor === doc.flavor && cached.shared === shared) {
           m.html = cached.html;
           return;
         }
-        m.html = await renderMessageContent(doc);
+        m.html = await renderMessageContent(shared ? readableCopy(doc) : doc);
         if (m.chitchat) m.html = stripChitchatMarkup(m.html);
-        this.#liveHTML.set(m.id, { content: doc.content, flavor: doc.flavor, html: m.html });
+        this.#liveHTML.set(m.id, { content: doc.content, flavor: doc.flavor, shared, html: m.html });
       })
     );
   }
@@ -428,6 +432,10 @@ export class ChatArchiveViewer extends SingletonMixin(HandlebarsApplicationMixin
           flavor: m.flavor,
           html: m.html || m.content,
           secret: secretLabel(m),
+          shared: shareLabel(m.id),
+          canShare: game.user.isGM && isSecret(m),
+          // A whisper only shown here is not in this player's chat log.
+          canJump: live && !!game.messages.get(m.id)?.visible,
           chitchat: !!m.chitchat,
           marker: !!m.sessionMarker,
           bookmarked: !!bookmarks[m.id],
@@ -731,6 +739,16 @@ export class ChatArchiveViewer extends SingletonMixin(HandlebarsApplicationMixin
     await this.#hydrate(list);
     const meta = this.#exportMeta();
     await openExportDialog({ messages: list, title: `${meta.title} (${L("Select.Short")})`, source: meta.source, includeChitchat: true });
+  }
+
+  static async #onShareSelected() {
+    await openShareDialog(this.#selectedMessages());
+  }
+
+  static async #onShareWhisper(event, target) {
+    const id = target.closest("[data-message-id]")?.dataset.messageId;
+    const message = this.#shown.find((m) => m.id === id);
+    if (message) await openShareDialog([message]);
   }
 
   static async #onDeleteSelected() {
@@ -1087,6 +1105,12 @@ export function injectChatButton() {
 export function onBookmarksChanged() {
   const viewer = ChatArchiveViewer.instance;
   if (viewer?.rendered) viewer.refresh({ keep: true });
+}
+
+/** The GM showed or hid whispers: redraw the open viewer in place, with the speakers they add. */
+export function onWhisperSharesChanged() {
+  const viewer = ChatArchiveViewer.instance;
+  if (viewer?.rendered) viewer.refresh({ speakers: true, keep: true });
 }
 
 /** Keep the session box's message count and the live count current while the viewer is open. */

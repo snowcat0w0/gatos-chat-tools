@@ -67,6 +67,7 @@
       <button type="button" data-action="clearSelection" data-needs-selection>{{localize "GCT.Select.Clear"}}</button>
       <button type="button" data-action="bookmarkSelected" data-needs-selection><i class="fa-solid fa-star"></i> {{localize "GCT.Select.Bookmark"}}</button>
       <button type="button" data-action="exportSelected" data-needs-selection><i class="fa-solid fa-file-export"></i> {{localize "GCT.Select.Export"}}</button>
+      {{#if isGM}}<button type="button" data-action="shareSelected" data-needs-selection data-tooltip="{{localize 'GCT.Share.SelectedHint'}}"><i class="fa-solid fa-eye"></i> {{localize "GCT.Share.Button"}}</button>{{/if}}
       {{#each extraActions}}{{#if selection}}
       <button type="button" class="gct-extra-action" data-action="viewerAction" data-id="{{id}}" data-needs-selection{{#if tooltip}} data-tooltip="{{tooltip}}"{{/if}}><i class="{{icon}}"></i> {{label}}</button>
       {{/if}}{{/each}}

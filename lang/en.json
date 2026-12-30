@@ -19,7 +19,7 @@
       },
       "HideSecret": {
         "Name": "Hide secret messages from players in archives",
-        "Hint": "When players view an archive, whispers not addressed to them and blind rolls are hidden. GMs always see everything."
+        "Hint": "When players view an archive, whispers not addressed to them and blind rolls are hidden, except those the GM has shown to them. GMs always see everything."
       },
       "ShowPortrait": {
         "Name": "Show portraits on chat cards",
@@ -385,6 +385,20 @@
       "Down": "Move down",
       "Duplicate": "Duplicate",
       "NoNeighbour": "Cannot move further."
+    },
+    "Share": {
+      "Button": "Show whisper to…",
+      "SelectedHint": "Show the whispers and blind messages in the selection to chosen players",
+      "Title": "Show Whispers to Players",
+      "Pick": "Choose the players who may read {count} whispered or blind message(s) in the archive.",
+      "Hint": "They appear only in those players' archive window. The chat log and the original recipients do not change. Uncheck a player to hide them again.",
+      "Apply": "Apply",
+      "AlreadySees": "can already read",
+      "Partly": "{shown} of {total} shown",
+      "ToUsers": "Shown to: {names}",
+      "ToMe": "Shown to you",
+      "NoWhispers": "The selection contains no whispers or blind messages.",
+      "NoPlayers": "There are no players to show it to."
     },
     "Select": {
       "Mode": "Select",

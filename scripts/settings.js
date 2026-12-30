@@ -108,6 +108,8 @@ export function registerSettings() {
     lastExportMode: { hidden: true, scope: "client", type: String, default: "html" },
     // Archive index: { list: [{ id, name, path, createdAt, createdBy, from, to, count }] }
     archiveIndex: { hidden: true, scope: "world", type: Object, default: { list: [] } },
+    // Whispers the GM shows to more players in the viewer (whisper-share.js): { messageId: [userId] }
+    whisperShares: { hidden: true, scope: "world", type: Object, default: {} },
     // Timestamp of the newest message included in any archive so far.
     lastArchived: { hidden: true, scope: "world", type: Number, default: 0 },
   });
